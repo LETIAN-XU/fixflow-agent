@@ -1,0 +1,6 @@
+# FixFlow Agent currently uses only the Python standard library.
+# Optional future integrations can add packages here, for example:
+# openai
+# pandas
+# streamlit
+

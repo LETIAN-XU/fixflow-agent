@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+AI智能体设计开发及应用大作业.pdf
+data/workorders.csv
+!.gitkeep
