@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from src.analyzer import analyze_ticket
+from src.config import load_env_file
 from src.feishu import send_text
 from src.report import generate_markdown_report, save_report
 from src.storage import append_order, load_orders, load_raw_tickets, write_orders
@@ -14,6 +16,7 @@ DEFAULT_ORDER_PATH = Path("data/workorders.csv")
 
 
 def main() -> None:
+    load_env_file()
     parser = argparse.ArgumentParser(description="FixFlow Agent 物业报修工单智能分派系统")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -35,7 +38,8 @@ def main() -> None:
     report_parser.add_argument("--output", default="reports/workorder_report.md", help="报告输出路径")
 
     feishu_parser = subparsers.add_parser("send-feishu", help="发送飞书机器人文本消息")
-    feishu_parser.add_argument("--webhook", required=True, help="飞书机器人 Webhook")
+    feishu_parser.add_argument("--webhook", help="飞书机器人 Webhook；默认读取 FEISHU_WEBHOOK_URL")
+    feishu_parser.add_argument("--secret", help="签名密钥；默认读取 FEISHU_SIGNING_SECRET")
     feishu_parser.add_argument("--text", required=True, help="发送内容")
 
     args = parser.parse_args()
@@ -46,7 +50,11 @@ def main() -> None:
     elif args.command == "report":
         handle_report(args)
     elif args.command == "send-feishu":
-        result = send_text(args.webhook, args.text)
+        webhook = args.webhook or os.getenv("FEISHU_WEBHOOK_URL", "")
+        secret = args.secret or os.getenv("FEISHU_SIGNING_SECRET", "")
+        if not webhook:
+            parser.error("请通过 .env 配置 FEISHU_WEBHOOK_URL，或传入 --webhook")
+        result = send_text(webhook, args.text, signing_secret=secret)
         print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

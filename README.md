@@ -75,13 +75,36 @@ http://127.0.0.1:8000
 
 ## 飞书集成
 
-系统会为每条工单生成飞书通知文本，也可以通过机器人 Webhook 发送：
+系统会为每条工单生成飞书通知文本，也可以通过机器人 Webhook 真实发送到指定飞书群。
+
+### 1. 在飞书群添加机器人
+
+在目标群聊中打开“设置 → 群机器人 → 添加机器人 → 自定义机器人”，复制机器人 Webhook。建议至少开启“自定义关键词”或“签名校验”安全设置。
+
+### 2. 配置本机密钥
+
+复制示例文件：
 
 ```bash
-python3 main.py send-feishu --webhook "https://open.feishu.cn/open-apis/bot/v2/hook/xxx" --text "测试消息"
+cp .env.example .env
 ```
 
-实际提交作业时，如果不想暴露真实 Webhook，可以在 README 或演示中说明使用环境变量保存 Webhook。
+编辑 `.env`：
+
+```dotenv
+FEISHU_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/你的真实地址
+FEISHU_SIGNING_SECRET=机器人签名密钥
+```
+
+如果没有开启签名校验，`FEISHU_SIGNING_SECRET` 可以留空。
+
+### 3. 发送真实消息
+
+```bash
+python3 main.py send-feishu --text "【FixFlow测试】飞书机器人连接成功"
+```
+
+`.env` 已被 `.gitignore` 排除，不会上传到 GitHub。仓库只提交不含真实密钥的 `.env.example`。如果 Webhook 曾经被误提交，请立即在飞书机器人设置中重置或删除机器人，不要只删除 Git 历史中的文件。
 
 ## 智能体工作流
 
